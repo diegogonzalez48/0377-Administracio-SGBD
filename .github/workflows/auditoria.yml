@@ -1,0 +1,58 @@
+name: Auditoria de seguretat
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # El dia 1 de cada mes a les 06:17 UTC, encara que no hi hagi canvis.
+    - cron: "17 6 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dependencies:
+    name: Vulnerabilitats de les dependències (pip-audit)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      # L'eina d'auditoria també té les versions i els hashes fixats.
+      - run: pip install --require-hashes --no-deps -r .github/audit/requirements.txt
+
+      # Consulta la base de dades d'avisos de PyPI i la d'OSV; falla si hi ha cap vulnerabilitat coneguda.
+      - run: pip-audit --strict --require-hashes --disable-pip -r requirements.txt
+      - run: pip-audit --strict --require-hashes --disable-pip -s osv -r requirements.txt
+
+  links:
+    name: Enllaços externs (lychee)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Informa dels enllaços trencats al resum de l'execució; no fa fallar el workflow.
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --no-progress --max-concurrency 4 --accept 200..=299,403,429
+            --exclude '\.asix2\.lan' --exclude '\.lab\b' --exclude '10\.70\.' --exclude 'localhost' --exclude '127\.0\.0\.1'
+            --exclude '192\.168\.' --exclude '//IP' --exclude '//servidor' --exclude 'example\.(com|org)' --exclude 'amazon\.es'
+            'docs/**/*.md' README.md
+          fail: false
+          jobSummary: true
+          format: markdown

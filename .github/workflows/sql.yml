@@ -1,0 +1,52 @@
+name: SQL dels apunts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 6 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  prova:
+    name: Executa el SQL de les pàgines
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: prova # només per a aquesta execució
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: prova # només per a aquesta execució
+        ports: ["127.0.0.1:3306:3306"]
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 3s --health-retries 30
+    env:
+      PGPASSWORD: prova
+      MA: mariadb -h 127.0.0.1 -u root -pprova
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # La base «empresa» és la de la guia SQL-Segur: es fa servir directament, sense duplicar-la.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: diegogonzalez48/SQL-Segur
+          path: sql-segur
+          persist-credentials: false
+
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends postgresql-client mariadb-client
+
+      - run: python3 eines/prova.py sql-segur/exemples/base

@@ -1,0 +1,73 @@
+site_name: 0377 Administració de sistemes gestors de bases de dades
+site_description: Teoria del mòdul 0377 (MP10) Administració de sistemes gestors de bases de dades – CFGS ASIX perfil ciberseguretat, 1r curs
+site_author: Diego González
+site_url: https://diegogonzalez48.github.io/0377-Administracio-SGBD/
+repo_url: https://github.com/diegogonzalez48/0377-Administracio-SGBD
+repo_name: 0377-Administracio-SGBD
+edit_uri: edit/main/docs/
+docs_dir: docs
+theme:
+  name: material
+  language: ca
+  # Fonts del sistema: el navegador no contacta amb Google Fonts.
+  font: false
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Mode fosc
+    - scheme: slate
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Mode clar
+nav:
+  - Inici: index.md
+  - Teoria del currículum:
+      - teoria/index.md
+      - "1. Instal·lació i configuració d'un SGBD": teoria/1-installacio.md
+      - "2. Accés a la informació": teoria/2-acces.md
+      - "3. Automatització de tasques": teoria/3-automatitzacio.md
+      - "4. Optimització del rendiment": teoria/4-optimitzacio.md
+      - "5. Bases de dades distribuïdes i replicades": teoria/5-distribuides.md
+  - Guia del laboratori:
+      - Laboratori i normes: laboratori.md
+      - "RA1 · A1 · Instal·lació de l'SGBD": a1-installacio.md
+      - "RA2 · A2 · Configuració i connexions segures": a2-configuracio.md
+      - "RA3 · A3 · Control d'accés": a3-control-acces.md
+      - "RA5 · A4 · Rendiment i alertes": a4-rendiment.md
+      - "RA4 · A5 · Automatització i disparadors": a5-automatitzacio.md
+      - "RA6 · A6 · Bases distribuïdes i replicació": a6-distribuides.md
+  - Annexos:
+      - "Annex · De l'antic MP10 a 2026-27": annex-historic.md
+  - Bibliografia i certificacions: bibliografia.md
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - def_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
