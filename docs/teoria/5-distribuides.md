@@ -376,6 +376,147 @@ Un sistema redundant que no s'ha provat no se sap si ho és. Una prova té: pred
 Cada node i cada enllaç és una porta més. TLS amb certificat verificat, compte de replicació propi i limitat per adreça (ho veu **tot**), les mateixes mesures a les rèpliques que al primari, i registres de tots els nodes en
 un lloc central.
 
+## Aprofundiment
+
+### Una rèplica de debò, i cinc proves
+
+Dos servidors PostgreSQL, un primari i una rèplica. Tot el que segueix s'ha provocat i mesurat.
+
+| Prova | Resultat |
+| --- | --- |
+| Llegir a la rèplica el que s'acaba d'escriure | Hi és en menys d'un mil·lisegon, amb la rèplica a la mateixa màquina |
+| Escriure a la rèplica | `cannot execute INSERT in a read-only transaction` |
+| Mil altes, rèplica **asíncrona** | 0,23 s |
+| Mil altes, rèplica **síncrona** | **0,43 s**, i la rèplica és al mateix equip |
+| Aturar la rèplica síncrona i fer una alta | L'alta **es queda esperant** (`wait_event = SyncRep`), sense cap error |
+
+L'última fila és la que sorprèn: posar una rèplica per tenir més disponibilitat ha fet que, si cau, **el primari no pugui escriure**. Per això les configuracions síncrones porten dues rèpliques i en demanen una: `synchronous_standby_names = 'ANY 1 (girona, lleida)'`.
+
+Cada confirmació síncrona hi suma el temps d'anada i tornada. Amb 0,1 ms dins del centre no es nota; amb 15 ms entre ciutats, una connexió no pot passar d'unes **66** confirmacions per segon.
+
+### La ranura que omple el disc
+
+S'atura la rèplica i s'insereixen 300 000 files:
+
+```text
+ slot_name | active | registre retingut
+ girona    | f      | 224 MB
+```
+
+La ranura garanteix que el primari no esborri res que la rèplica encara no té. Si la rèplica torna, es posa al dia en segons. Si **no torna mai**, el registre creix fins a omplir el disc i s'atura el primari. Dues defenses: `max_slot_wal_keep_size` i una alerta sobre `active = f`.
+
+### Dos primaris alhora
+
+Es mata el primari. S'ascendeix la rèplica amb `pg_promote()`: **0,15 segons** i ja accepta escriptures. Llavors algú torna a engegar el servidor vell:
+
+| | Vell | Nou |
+| --- | --- | --- |
+| Es considera primari? | Sí | Sí |
+| Files | 303 003 | 303 003 |
+| Última fila | «el vell també escriu» | «nou primari» |
+
+El recompte és **idèntic** i les dades són diferents. Una comprovació per nombre de files diria que tot va bé. Cap dels dos no sap que existeix l'altre, i ajuntar-los després és feina manual, fila per fila.
+
+Tornar el vell a la seva feina: `pg_rewind` el retrocedeix fins al punt on es van separar, però només si **abans** s'havien activat les sumes de verificació o `wal_log_hints`:
+
+```text
+pg_rewind: error: target server needs to use either data checksums or "wal_log_hints = on"
+```
+
+Si no, s'ha de fer una còpia base de zero. PostgreSQL 18 ja crea els clústers amb sumes de verificació activades.
+
+### Enviar la pregunta, no les dades
+
+Una taula de 200 000 préstecs en un altre servidor, amb `postgres_fdw`. Dues consultes que donen el mateix resultat:
+
+| Condició | Què s'envia al node (`Remote SQL`) | Files que viatgen | Temps |
+| --- | --- | --- | --- |
+| `dia = '2026-03-01'` | `SELECT count(*), sum(import) … WHERE dia = '2026-03-01'` | **1** | 16 ms |
+| `es_festiu(dia)`, una funció pròpia | `SELECT dia, import FROM prestecs` | **200 000** | 261 ms |
+
+La funció només existeix aquí: el node remot no la pot executar, i per tant ho envia **tot**. Amb una línia de 100 Mbit/s entre seus, la diferència serien segons. Davant d'una consulta distribuïda lenta, la primera cosa que es mira és `Remote SQL`.
+
+### Un compromís que sobreviu a la caiguda
+
+Es prepara una transacció en dues fases i es mata el servidor abans de confirmar-la:
+
+| Moment | `pg_prepared_xacts` | La fila es veu? |
+| --- | --- | --- |
+| Després de `PREPARE TRANSACTION` | `traspas-17` | No |
+| Després de matar i engegar el servidor | `traspas-17` | No |
+| Després de `COMMIT PREPARED` | — | **Sí** |
+
+És el que promet «preparat»: ni una caiguda el fa enrere. I per això mateix, una transacció preparada que ningú tanca manté els bloquejos **per sempre**.
+
+### Repartir per dispersió: què passa si creix
+
+Es reparteixen 1 200 socis entre 3 nodes amb `id mod 3`, i després se n'afegeix un quart:
+
+<!-- prova: pg ma -->
+```sql title="Quants socis han de canviar de node?"
+WITH RECURSIVE s AS (SELECT 1 AS id UNION ALL SELECT id + 1 FROM s WHERE id < 1200)
+SELECT COUNT(*) AS socis, SUM(CASE WHEN MOD(id, 3) <> MOD(id, 4) THEN 1 ELSE 0 END) AS es_mouen
+FROM s;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ socis | es_mouen
+-------+----------
+  1200 |      900
+(1 row)
+```
+
+Afegir **un** node obliga a moure tres quartes parts de les dades. Els sistemes reals ho eviten: reparteixen en molts fragments fixos (per exemple, 1 024) i mouen fragments sencers, o fan servir dispersió **consistent**, que en mouria una quarta part.
+
+### Calcular la disponibilitat
+
+Cada servidor està disponible el 99 % del temps, i les fallades són independents:
+
+| Disseny | Càlcul | Disponibilitat | Aturada a l'any |
+| --- | --- | --- | --- |
+| Un servidor | 0,99 | 99 % | 3,7 dies |
+| Aplicació **i** base, tots dos necessaris | 0,99 × 0,99 | 98,01 % | 7,3 dies |
+| Dues bases, amb una n'hi ha prou | 1 − 0,01² | 99,99 % | 53 min |
+
+En **sèrie**, empitjora; en **paral·lel**, millora. L'última fila suposa que el canvi és instantani i que les fallades són independents. Si tots dos servidors són al mateix endoll, no ho són.
+
+### Assaig d'una caiguda
+
+| Hora | Fet | Responsable |
+| --- | --- | --- |
+| 10:00 | S'avisa i es mira l'endarreriment: 0 bytes | A |
+| 10:02 | S'atura el primari de cop | A |
+| 10:02:40 | Salta l'alarma | — |
+| 10:05 | Es confirma que és el servidor i no la xarxa; s'**aïlla** | B |
+| 10:06 | S'ascendeix la rèplica | B |
+| 10:09 | Les aplicacions apunten al nou | A |
+| 10:11 | Comprovació: es pot llegir i escriure | Tots dos |
+
+RTO mesurat: **9 minuts**, dels quals l'ascens en són menys d'un segon. La resta és adonar-se'n, decidir i redirigir. Aquí és on hi ha guany: alarma, procediment escrit i una adreça virtual.
+
+## Exercicis resolts
+
+??? example "1. Fragmenta"
+    Una cadena de 40 botigues. Cada botiga consulta les seves vendes; la central, els totals del mes. Què fragmentes i com?
+
+    **Horitzontal per llista** (botiga) la taula de vendes, i derivada les línies, al mateix node que la venda. Productes i preus, **replicats** a tots. Per a la central, un resum diari agregat en origen: que viatgin 40 files i no totes les vendes.
+
+??? example "2. Síncrona o asíncrona?"
+    a) Rèplica per a informes. b) Comptes d'un banc, dos centres a 5 km. c) Una rèplica a un altre continent per a desastres.
+
+    a) **Asíncrona**: uns segons d'endarreriment no importen. b) **Síncrona**, amb dues rèpliques i `ANY 1`. c) **Asíncrona**: a 100 ms d'anada i tornada, la síncrona limitaria cada connexió a 10 confirmacions per segon. S'accepta un RPO de segons, i s'escriu.
+
+??? example "3. Quòrum"
+    Un clúster de cinc nodes es parteix: tres a un costat i dos a l'altre. Què fa cada part? I amb quatre nodes, dos i dos?
+
+    Els **tres** tenen majoria i continuen; els dos deixen d'acceptar escriptures. Amb quatre, cap part té majoria (calen 3) i **tot s'atura**: quatre nodes toleren les mateixes caigudes que tres, i costen més.
+
+??? example "4. El client que no veu la seva compra"
+    Una persona compra, la pàgina següent llegeix de la rèplica i diu «no tens comandes». Passa un cop de cada cent. Solucions?
+
+    És l'**endarreriment**: a vegades la lectura arriba abans que el canvi. 1. Llegir del **primari** durant uns segons després d'escriure. 2. Desar la posició del registre de l'escriptura i esperar que la rèplica hi arribi; PostgreSQL 19 té una ordre per a això, `WAIT FOR LSN`. 3. Mostrar la confirmació amb les dades que ja té l'aplicació, sense tornar a consultar.
+
 ## Preguntes de repàs
 
 ??? question "Fragmentar i replicar: quin dona disponibilitat?"

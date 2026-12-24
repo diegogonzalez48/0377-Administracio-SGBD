@@ -267,6 +267,137 @@ Es documenten i es mesuren com qualsevol altre canvi. Desactivar l'escriptura se
 
 Una consulta cara a l'abast de tothom és una porta a la **denegació de servei**. Límits de temps i de files, paginació i un màxim de connexions per compte protegeixen del mal ús i dels atacs.
 
+## Aprofundiment
+
+Les mesures són de PostgreSQL, amb una taula de **dos milions** de comandes.
+
+### La mateixa consulta, tres vegades
+
+`SELECT … WHERE client = 77 AND dia >= '2026-01-01'`, que torna 15 files:
+
+| | Pla | Pàgines llegides | Temps |
+| --- | --- | --- | --- |
+| Sense índex | `Seq Scan`, 1 999 985 files descartades | 14 706 | 97,9 ms |
+| Índex `(client)` | `Bitmap Index Scan`, 87 descartades | 105 | 0,20 ms |
+| Índex `(client, dia) INCLUDE (import)` | `Index Only Scan`, **0** descartades | **4** | **0,03 ms** |
+
+La xifra que explica el temps és la de **pàgines** (`Buffers`), que no depèn de si l'ordinador estava ocupat. La línia `Rows Removed by Filter` diu quanta feina s'ha fet per no res: si és molt més gran que les files que es tornen, hi falta un índex.
+
+En un índex compost, primer la columna de la **igualtat** i després la de l'interval.
+
+### L'índex que no es fa servir
+
+L'estat val `servida` en 99 de cada 100 comandes:
+
+| Condició | El motor tria |
+| --- | --- |
+| `estat = 'servida'` | `Seq Scan`: ha de llegir gairebé tota la taula i l'índex només hi afegiria feina |
+| `estat = 'pendent'` | L'índex |
+
+Per això un índex sobre `estat` sencer és un malbaratament, i un de **parcial** no:
+
+| Índex | Mida |
+| --- | --- |
+| `(estat)` | 13 MB |
+| `(dia) WHERE estat = 'pendent'` | **160 kB** |
+| `(client)` | 14 MB |
+| `(client, dia) INCLUDE (import)` | 60 MB |
+
+### El preu de cada índex
+
+Inserir 300 000 files:
+
+| Taula | Temps |
+| --- | --- |
+| Sense índexs | 0,21 s |
+| Amb **cinc** índexs | **1,59 s** |
+
+Set vegades més lent. Els índexs que ningú fa servir es paguen a cada alta:
+
+```sql title="Candidats a eliminar"
+SELECT relname, indexrelname, idx_scan, pg_size_pretty(pg_relation_size(indexrelid)) AS mida
+FROM pg_stat_user_indexes s JOIN pg_index i USING (indexrelid)
+WHERE idx_scan = 0 AND NOT indisunique
+ORDER BY pg_relation_size(indexrelid) DESC;
+```
+
+Abans d'eliminar-ne cap: des de quan compten les estadístiques? L'informe **anual** potser el necessita un sol dia. I les rèpliques tenen els seus propis comptadors.
+
+### La sessió oblidada que infla una taula
+
+Una taula de 15 MB. Es modifiquen totes les files tres vegades, passant `VACUUM` després de cada una:
+
+| Situació | Mida final |
+| --- | --- |
+| Una altra sessió té una transacció oberta que ho pot veure tot | **60 MB**, amb 900 000 files mortes |
+| Es tanca aquella sessió i es passa `VACUUM` | 60 MB, però l'espai ja es pot **reutilitzar** |
+| Tres modificacions més | 60 MB: ja no creix |
+| `VACUUM FULL` | 15 MB |
+
+- `VACUUM` no encongeix el fitxer: marca l'espai com a lliure.
+- `VACUUM FULL` el torna a escriure i **bloqueja** la taula del tot mentre dura. PostgreSQL 19 hi afegeix `REPACK`, que ho pot fer sense aturar les lectures ni les escriptures.
+- La causa era una sessió `idle in transaction`. Tornar a la mida d'abans sense arreglar això és feina perduda.
+
+### Trobar la consulta que cal arreglar
+
+```sql title="pg_stat_statements: on se'n va el temps"
+SELECT calls, round(total_exec_time) AS total_ms, round(mean_exec_time::numeric, 2) AS mitjana_ms, left(query, 60) AS consulta
+FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 5;
+```
+
+| Consulta | Crides | Mitjana | Total |
+| --- | --- | --- | --- |
+| Informe mensual | 2 | 9 000 ms | 18 s |
+| Buscar un soci per correu | 400 000 | 6 ms | **2 400 s** |
+
+L'informe és el que tothom assenyala. El que cansa el servidor és la segona: passar de 6 ms a 0,1 ms amb un índex allibera 39 minuts. S'ordena pel **total**, no per la mitjana.
+
+### Percentils, a mà
+
+Vint temps de resposta en ms, ordenats: 8, 9, 9, 10, 10, 10, 11, 11, 12, 12, 13, 13, 14, 15, 16, 18, 22, 40, 900, 2 100.
+
+- Mitjana: 3 253 / 20 = **163 ms**. Cap petició ha trigat això.
+- Mediana (P50): **12,5 ms**. La persona típica està contenta.
+- P95 (la 19a de 20): **900 ms**. Una de cada vint espera gairebé un segon.
+
+Què fer: ignorar la mitjana i mirar què tenen en comú les dues últimes.
+
+### Una alerta ben escrita
+
+> **Connexions al 80 %** · avís · `bd01`
+> **Què passa:** 81 de 100 connexions, durant 5 minuts. Normal a aquesta hora: 35.
+> **Efecte:** a 100, l'aplicació donarà error a tothom.
+> **Primer pas:** `SELECT state, count(*) FROM pg_stat_activity GROUP BY state;` Si n'hi ha moltes `idle in transaction`, vegeu el procediment P-12.
+> **Qui:** guàrdia de sistemes. **Es tanca sola** per sota del 70 %.
+
+A les tres de la matinada, la diferència entre aquesta i «ALERTA CRÍTICA bd01» són vint minuts.
+
+## Exercicis resolts
+
+??? example "1. Llegeix el pla"
+    ```text
+    Nested Loop (actual time=0.05..8421 rows=52000 loops=1)
+      ->  Seq Scan on socis (rows=52000 estimated=40)
+      ->  Index Scan on prestecs (loops=52000)
+    ```
+
+    L'optimitzador esperava **40** socis i n'hi ha 52 000: ha triat un bucle que fa 52 000 cerques. El problema és l'**estimació**, no l'índex. Primer pas: `ANALYZE socis`. Amb estadístiques correctes triarà un *hash join*.
+
+??? example "2. Quins índexs sobren?"
+    `(client)`, `(client, dia)`, `(dia)`, `(dia, client)`, `(id)` amb `id` clau primària.
+
+    Sobren `(client)`, cobert per `(client, dia)`; `(dia)`, cobert per `(dia, client)`; i `(id)`, perquè la clau primària ja en té un. Entre `(client, dia)` i `(dia, client)`, tots dos poden ser útils: el primer per a «comandes d'un client», el segon per a «comandes d'un dia».
+
+??? example "3. CPU, memòria, disc o espera?"
+    a) CPU al 100 % i consultes ràpides però moltíssimes. b) CPU al 5 %, disc al 5 %, i tothom s'espera. c) Disc al 100 % i un *cache hit* que ha baixat del 99 al 70 %.
+
+    a) **CPU**: massa crides, segurament un N+1 a l'aplicació. b) **Bloquejos**: buscar qui bloqueja. c) **Memòria**: les dades actives ja no hi caben, o una consulta nova recorre una taula enorme i en fa fora la resta.
+
+??? example "4. Planifica el creixement"
+    El volum de dades és de 500 GB, amb 320 d'ocupats. Fa 10 setmanes n'hi havia 270. Quan s'omple i quan cal actuar?
+
+    50 GB en 10 setmanes: 5 GB per setmana. Queden 180 GB: **36 setmanes**. L'alarma del 80 % (400 GB) saltarà d'aquí a 16. Ampliar demana, posem, quatre setmanes de tràmits: es demana **ara** o es posa una alerta per tendència. I es mira què creix: si és una taula de registre, potser la solució és purgar-la.
+
 ## Preguntes de repàs
 
 ??? question "Per què la mitjana del temps de resposta pot enganyar?"

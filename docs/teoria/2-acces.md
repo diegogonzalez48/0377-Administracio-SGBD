@@ -1,7 +1,7 @@
 # 2. Accés a la informació
 
 <!-- base: biblioteca -->
-<!-- rols: taulell gestio berta lector -->
+<!-- rols: taulell gestio berta lector visitant -->
 
 !!! abstract "Resultat d'aprenentatge"
     **RA3.** Implanta mètodes de control d'accés utilitzant assistents, eines gràfiques i comandes del llenguatge del sistema gestor.
@@ -313,6 +313,196 @@ l'objecte original.
 
 **Mínim privilegi**: cada compte té només el que necessita, i només mentre ho necessita. **Separació de funcions**: qui administra els permisos no és qui revisa els registres. Una aplicació amb un compte limitat
 converteix una injecció SQL en un incident petit.
+
+## Aprofundiment
+
+### Cadascú, les seves files
+
+Les treballadores de cada seu només han de veure les fitxes de la seva. Amb seguretat **per fila**, el filtre el posa la taula i no la consulta:
+
+<!-- prova: pg -->
+```sql title="PostgreSQL"
+CREATE TABLE fitxes (id INTEGER PRIMARY KEY, nom TEXT, seu TEXT);
+INSERT INTO fitxes VALUES (1, 'Berta', 'BCN'), (2, 'Hugo', 'GIR'), (3, 'Ivet', 'GIR');
+CREATE ROLE visitant;
+GRANT SELECT ON fitxes TO visitant;
+
+ALTER TABLE fitxes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY per_seu ON fitxes USING (seu = current_setting('app.seu', true));
+```
+
+<!-- prova: pg com=visitant -->
+```sql title="El mateix SELECT, abans i després de dir la seu"
+SELECT COUNT(*) AS sense_seu FROM fitxes;
+SET app.seu = 'GIR';
+SELECT nom FROM fitxes ORDER BY id;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ sense_seu
+-----------
+         0
+(1 row)
+
+ nom
+------
+ Hugo
+ Ivet
+(2 rows)
+```
+
+- Sense seu, **zero** files i cap error. És el comportament segur, i també el que fa perdre una hora a qui no ho sap.
+- El **propietari** de la taula i els superusuaris se la salten. Per provar una política cal fer-ho amb el rol de debò. `FORCE ROW LEVEL SECURITY` hi inclou el propietari.
+- Qui pot fer `SET app.seu` pot triar la seu: el valor l'ha de posar l'aplicació, o s'ha de fer servir `current_user`.
+
+### La funció que s'enganya sola
+
+Una funció `SECURITY DEFINER` s'executa amb els permisos de qui l'ha creat. Aquesta sembla correcta:
+
+<!-- prova: pg -->
+```sql
+CREATE TABLE tarifes (preu NUMERIC);
+INSERT INTO tarifes VALUES (10);
+CREATE FUNCTION preu_vip() RETURNS NUMERIC LANGUAGE plpgsql SECURITY DEFINER AS
+$$ BEGIN RETURN (SELECT preu FROM tarifes); END $$;
+```
+
+La visitant no pot llegir `tarifes` ni modificar-la. Però pot crear una taula **temporal** amb el mateix nom:
+
+<!-- prova: pg com=visitant -->
+```sql title="La funció llegeix la taula de l'atacant"
+CREATE TEMP TABLE tarifes (preu NUMERIC);
+INSERT INTO tarifes VALUES (0);
+GRANT SELECT ON tarifes TO PUBLIC;
+SELECT preu_vip();
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ preu_vip
+----------
+        0
+(1 row)
+```
+
+Les taules temporals es busquen **primer**. Es corregeix dient on ha de buscar, amb `pg_temp` al final:
+
+<!-- prova: pg -->
+```sql
+ALTER FUNCTION preu_vip() SET search_path = public, pg_temp;
+REVOKE EXECUTE ON FUNCTION preu_vip() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION preu_vip() TO visitant;
+```
+
+<!-- prova: pg com=visitant -->
+```sql title="La mateixa trampa, ara sense efecte"
+CREATE TEMP TABLE tarifes (preu NUMERIC);
+INSERT INTO tarifes VALUES (0);
+GRANT SELECT ON tarifes TO PUBLIC;
+SELECT preu_vip();
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ preu_vip
+----------
+       10
+(1 row)
+```
+
+La segona línia de la correcció també importa: a PostgreSQL, **tothom** pot executar una funció nova si no es treu el permís a `PUBLIC`.
+
+### De la matriu al guió
+
+| Objecte | taulell | gestio | web | copia |
+| --- | --- | --- | --- | --- |
+| llibres | S | S I U | S | S |
+| socis | S (sense correu) | S I U | — | S |
+| prestecs | S I U | S I U D | I | S |
+
+(S: `SELECT`, I: `INSERT`, U: `UPDATE`, D: `DELETE`)
+
+Cada casella es converteix en una línia de `GRANT` i en **una prova**. Les caselles buides també: són les que fallen quan algú va donar un `ALL` de més.
+
+<!-- prova: pg ma -->
+```sql title="Un rol que només llegeix el catàleg"
+CREATE ROLE lector;
+GRANT SELECT ON llibres TO lector;
+```
+
+<!-- prova: pg falla=42501 com=lector -->
+```sql title="Una prova de les que han de fallar"
+DELETE FROM llibres;
+```
+
+### Qui pot què, ara mateix
+
+<!-- prova: pg -->
+```sql title="Auditoria: privilegis d'una taula"
+SELECT grantee, string_agg(privilege_type, ', ' ORDER BY privilege_type) AS privilegis
+FROM information_schema.role_table_grants
+WHERE table_name = 'llibres' AND grantee NOT IN ('postgres', current_user)
+GROUP BY grantee
+ORDER BY grantee;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ grantee |       privilegis
+---------+------------------------
+ gestio  | INSERT, SELECT, UPDATE
+ lector  | SELECT
+(2 rows)
+```
+
+Desar el resultat cada mes i comparar-lo amb l'anterior (`diff`) ensenya els permisos que han aparegut sense que ningú els hagi demanat.
+
+### Les taules que encara no existeixen
+
+Es dona `SELECT` sobre totes les taules a `lector`. Demà se'n crea una: la pot llegir? **No**. `GRANT … ON ALL TABLES` només val per a les que hi ha ara. Per a les futures:
+
+```sql title="PostgreSQL"
+ALTER DEFAULT PRIVILEGES FOR ROLE desplegament IN SCHEMA public GRANT SELECT ON TABLES TO lector;
+```
+
+El `FOR ROLE` és el que tothom oblida: només s'aplica a les taules que crea **aquell** rol.
+
+### Atendre un dret de supressió
+
+La Ivet demana que s'esborrin les seves dades. Una biblioteca té préstecs seus dels últims anys:
+
+| On surt | Què es fa |
+| --- | --- |
+| `socis` | S'anonimitza la fila: nom «Baixa 3», correu nul |
+| `prestecs` | Es queden, sense apuntar a cap persona identificable: serveixen per a l'estadística |
+| Un préstec obert o una multa | **No** s'esborra encara: hi ha una obligació pendent |
+| Registres d'activitat | Caduquen sols, amb el termini fixat |
+| Còpies | No es modifiquen. S'anota la petició i es **torna a aplicar** si se'n restaura una |
+
+I se li contesta en un mes, dient què s'ha fet i què no, i per què.
+
+## Exercicis resolts
+
+??? example "1. Dissenya els rols"
+    Una escola: secretaria (dona d'alta alumnes), professorat (posa notes de les seves matèries), famílies (veuen les notes dels fills, per una web).
+
+    Tres rols: `secretaria` (S I U a alumnes), `professorat` (S a alumnes, S I U a notes, amb **política per fila** segons la matèria) i `web` (`SELECT` sobre una **vista** o amb política per família). Les famílies **no** són usuaris de la base: s'autentiquen a la web, i la web té un sol compte limitat.
+
+??? example "2. Per què encara hi entra?"
+    `REVOKE SELECT ON socis FROM berta;` i la Berta continua llegint la taula. Tres causes possibles.
+
+    1. Ho té per un **rol** (`taulell`). 2. El permís és a `PUBLIC`. 3. N'és la **propietària** o superusuària. També pot llegir-la per una vista o una funció amb els drets d'un altre. `REVOKE` només treu el que es va donar **directament**.
+
+??? example "3. La vista que ensenya massa"
+    `CREATE VIEW socis_public AS SELECT id, nom, alta, correu LIKE '%@example.org' AS intern FROM socis`. Es dona a tothom. Què s'escapa?
+
+    El correu no hi surt, però `intern` en revela una part. I amb `id`, `nom` i `alta` juntes, una persona pot ser identificable. Una vista de seguretat es revisa columna a columna preguntant **què es pot deduir**, no només què es veu.
+
+??? example "4. Baixa d'un administrador"
+    Un DBA plega avui. Ordena: canviar les contrasenyes compartides, bloquejar el seu compte, revisar tasques que s'executen amb el seu compte, eliminar-lo.
+
+    1. **Bloquejar** (`NOLOGIN`) i tancar les sessions obertes amb `pg_terminate_backend`. 2. **Canviar** tot el que coneixia: contrasenyes d'aplicacions, de replicació, claus SSH. 3. **Revisar** les tasques i reassignar els objectes. 4. **Eliminar** al cap d'unes setmanes. Si el pas 3 descobreix que la còpia nocturna funcionava amb el seu compte, és un problema que ja hi era.
 
 ## Preguntes de repàs
 

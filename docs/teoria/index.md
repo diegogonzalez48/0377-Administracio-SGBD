@@ -8,7 +8,7 @@ professional en ciberseguretat). Hi trobaràs els mateixos títols i la mateixa 
 - **Guia del laboratori** (secció següent del menú): com es fa tot això al servidor de l'aula, activitat per activitat.
 
 Cada pàgina indica el resultat d'aprenentatge (RA) que treballa. Al final hi ha un apartat de **complements** per als criteris d'avaluació que no surten a la
-llista de continguts, i unes preguntes per repassar.
+llista de continguts; un **aprofundiment** amb proves i mesures reals; **exercicis resolts**, i unes preguntes per repassar.
 
 | Bloc de continguts | Resultat d'aprenentatge | Guia del laboratori |
 | --- | --- | --- |

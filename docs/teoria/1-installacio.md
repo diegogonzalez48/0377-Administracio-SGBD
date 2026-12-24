@@ -411,6 +411,139 @@ contrasenyes), proves i incidències. Si els passos són en un guió o en una ei
 
 Les versions **menors** corregeixen errors i són segures: s'apliquen aviat. Les **principals** canvien el format intern: cal una migració provada, amb còpia i pla de tornada.
 
+## Aprofundiment
+
+### Llegir una política de versions
+
+Situació a finals de 2026:
+
+| Versió de PostgreSQL | Publicada | Rep pedaços fins a |
+| --- | --- | --- |
+| 14 | Setembre de 2021 | **S'ha acabat** el 12/11/2026 |
+| 16 | Setembre de 2023 | Novembre de 2028 |
+| **18** (la dels exemples) | Setembre de 2025 | Novembre de 2030 |
+| 19 | 19/11/2026 | Novembre de 2031 |
+
+- Cada versió principal té **cinc anys**. Una de nova cada any.
+- Triar la més nova el mes que surt no sol convenir: les extensions i les eines triguen a adaptar-s'hi. Triar-ne una a la qual li queda un any obliga a migrar de seguida.
+- El número petit importa: passar de 18.6 a 18.7 no canvia res del format i **corregeix vulnerabilitats**. S'aplica al cap de pocs dies, després de provar-ho.
+
+### Què costa cada connexió
+
+Consultes molt curtes contra un servidor de dos nuclis, amb `pgbench`:
+
+| Clients alhora | Consultes per segon | Temps mitjà |
+| --- | --- | --- |
+| 2 | **81 800** | 0,02 ms |
+| 8 | 52 500 | 0,15 ms |
+| 50 | 41 700 | 1,20 ms |
+| 8, obrint una connexió **nova** per consulta | **455** | — |
+
+Dues lliçons:
+
+1. Més clients que nuclis no fa anar més de pressa: el rendiment **baixa**. Pujar `max_connections` a 1 000 no és una millora.
+2. Obrir una connexió costa més de cent vegades la consulta. Les aplicacions les **reutilitzen**, amb un agrupador propi o amb PgBouncer.
+
+### La memòria, amb números
+
+Ordenar dos milions de files:
+
+| `work_mem` | Com ho fa | Temps |
+| --- | --- | --- |
+| 1 MB | `external merge  Disk: 72352kB` | 1,20 s |
+| 256 MB | `quicksort  Memory: 158527kB` | 0,99 s |
+
+Un 17 % més ràpid, amb un disc molt ràpid. Sembla poc guany per al risc: `work_mem` es reserva **per operació i per connexió**. Amb 100 connexions i dues ordenacions cadascuna, 256 MB voldrien dir 51 GB, i el sistema mataria el servidor. Es deixa baix en general i es puja **només** a la sessió de l'informe que ho necessita.
+
+Punt de partida per a un servidor dedicat de 16 GB:
+
+| Paràmetre | Valor | Per què |
+| --- | --- | --- |
+| `shared_buffers` | 4 GB | Una quarta part de la RAM |
+| `effective_cache_size` | 12 GB | Informa l'optimitzador; no reserva res |
+| `work_mem` | 16 MB | 100 connexions × 16 MB = 1,6 GB |
+| `maintenance_work_mem` | 512 MB | Crear índexs i neteja |
+| `max_connections` | 100 | Amb un agrupador al davant |
+
+Són valors per començar a mesurar, no la resposta.
+
+### Durabilitat: què es guanya i què s'arrisca
+
+Mil altes, cadascuna confirmada:
+
+| Configuració | Temps | Si es talla el corrent |
+| --- | --- | --- |
+| `synchronous_commit = on` | 0,23 s | No es perd res confirmat |
+| `synchronous_commit = off` | 0,12 s | Es poden perdre els últims instants; la base queda **sana** |
+| `fsync = off` | — | La base pot quedar **inservible** |
+
+El primer canvi pot tenir sentit en una taula de visites. L'últim, mai amb dades que importin.
+
+### No arrenca: quatre missatges
+
+| Missatge | Què passa | Solució |
+| --- | --- | --- |
+| `lock file … already exists` · `Is another postmaster running?` | N'hi ha un altre en marxa, o acaba de morir | Mirar el procés abans d'esborrar res |
+| `could not bind IPv4 address … Address already in use` | Port ocupat | `ss -ltnp` |
+| `data directory … has invalid permissions` | Massa oberts | `700`, i propietari `postgres` |
+| `FATAL: could not write to file … No space left on device` | Disc ple | Alliberar espai **fora** de `pg_wal` |
+
+I quan arrenca i no hi puc entrar, el missatge del client ja diu on mirar:
+
+| Client | Vol dir |
+| --- | --- |
+| `Connection refused` | Hi arribes, i ningú escolta: aturat o `listen_addresses` |
+| `Connection timed out` | Un tallafoc es menja els paquets |
+| `no pg_hba.conf entry for host…` | Escolta, i no hi ha cap regla per a tu |
+| `password authentication failed` | Regla correcta, contrasenya no. També surt si l'usuari **no existeix** |
+
+### El diccionari contesta preguntes
+
+<!-- prova: pg -->
+```sql title="Claus foranes sense índex: PostgreSQL no els crea sols"
+SELECT c.conrelid::regclass AS taula, a.attname AS columna
+FROM pg_constraint c
+JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+WHERE c.contype = 'f'
+  AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.conrelid AND i.indkey[0] = c.conkey[1])
+ORDER BY 1, 2;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+  taula   |  columna
+----------+-----------
+ autories | autor_id
+ socis    | porta_id
+ prestecs | llibre_id
+ prestecs | soci_id
+(4 rows)
+```
+
+Cada una d'aquestes columnes farà llegir la taula sencera en una composició o en esborrar el registre apuntat. `autories.llibre_id` no hi surt perquè és la primera columna de la clau primària.
+
+## Exercicis resolts
+
+??? example "1. Dimensiona l'espai"
+    Una base de 40 GB de dades creix un 25 % l'any. Els índexs ocupen el 60 % de les dades. Quant disc cal per a tres anys?
+
+    Dades: 40 × 1,25³ = **78 GB**. Índexs: 47 GB. Suma: 125 GB. Registre i temporals: uns 20 GB. Marge del 30 % per a manteniment: (125 + 20) × 1,3 = **189 GB** → un volum de 200 GB. Les **còpies**, a part i en un altre servidor.
+
+??? example "2. Quin nivell guanya?"
+    `statement_timeout` val 0 al fitxer, `30s` a la base, `15s` a l'usuari. La sessió no hi toca. Quant val? I si el DBA el canvia al fitxer a `5s` i recarrega?
+
+    **15 s**: l'usuari guanya la base, i la base el fitxer. El canvi del fitxer **no hi té cap efecte** per a aquest usuari. És una causa habitual de «ho he canviat i no fa cas»: es mira amb `SELECT name, setting, source FROM pg_settings`.
+
+??? example "3. Tria el SGBD"
+    a) Una app de mòbil que ha de funcionar sense connexió. b) Un programa de gestió que només admet SQL Server. c) Una web nova d'una cooperativa, amb mapes de socis i poc pressupost.
+
+    a) **SQLite**. b) **SQL Server**; per a una base petita, l'edició Express, que és gratuïta i té límits de mida i de memòria. c) **PostgreSQL**, amb PostGIS.
+
+??? example "4. El disc de `pg_wal` és ple"
+    El servidor s'ha aturat. `pg_wal` ocupa 180 GB. Un company proposa `rm pg_wal/*`. Què fas?
+
+    **No**: es perdria la base. Primer, espai: ampliar el volum o treure altres fitxers. Després, la causa. Gairebé sempre és una de tres: `archive_command` que falla, una **ranura de replicació** d'una rèplica que ja no existeix (`pg_replication_slots`), o `wal_keep_size` massa gran. Quan es corregeix, el motor elimina el registre sobrant **ell sol**.
+
 ## Preguntes de repàs
 
 ??? question "Quins tres nivells té ANSI/SPARC i què guanyem separant-los?"

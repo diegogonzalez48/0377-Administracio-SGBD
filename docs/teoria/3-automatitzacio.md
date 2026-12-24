@@ -369,6 +369,208 @@ A PostgreSQL, un bloc amb `EXCEPTION` crea un punt de retorn: en entrar al tract
 
 Va a un repositori, es revisa, es prova amb dades inventades i es desplega primer en un entorn de proves. Un canvi fet directament a producció es perd el dia que es restaura una còpia.
 
+## Aprofundiment
+
+### Auditoria: qui, què, quan i com era abans
+
+<!-- prova: pg -->
+```sql title="PostgreSQL: una sola funció per a qualsevol taula"
+CREATE TABLE auditoria (
+    id     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    moment TIMESTAMPTZ NOT NULL DEFAULT now(),
+    qui    TEXT NOT NULL DEFAULT session_user,
+    taula  TEXT NOT NULL,
+    accio  TEXT NOT NULL,
+    abans  JSONB,
+    despres JSONB
+);
+
+CREATE FUNCTION audita() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+    INSERT INTO auditoria (taula, accio, abans, despres)
+    VALUES (TG_TABLE_NAME, TG_OP,
+            CASE WHEN TG_OP <> 'INSERT' THEN to_jsonb(OLD) END,
+            CASE WHEN TG_OP <> 'DELETE' THEN to_jsonb(NEW) END);
+    RETURN NULL;                                  -- en un AFTER, el valor no es fa servir
+END $$;
+
+CREATE TRIGGER audita_llibres AFTER INSERT OR UPDATE OR DELETE ON llibres
+FOR EACH ROW EXECUTE FUNCTION audita();
+```
+
+<!-- prova: pg -->
+```sql title="Un canvi, i què ha quedat"
+UPDATE llibres SET preu = 30 WHERE id = 2;
+SELECT accio, abans->>'preu' AS abans, despres->>'preu' AS despres FROM auditoria;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ accio  | abans | despres
+--------+-------+---------
+ UPDATE | 28.00 | 30.00
+(1 row)
+```
+
+- `session_user` i no `current_user`: dins d'una funció `SECURITY DEFINER`, el segon seria el propietari.
+- Ningú que faci canvis ha de poder escriure ni esborrar a `auditoria`: per això la funció és `SECURITY DEFINER`.
+- Desa **dades personals** si la taula en té: també necessita un termini d'esborrat.
+- Si l'aplicació es connecta sempre amb el mateix compte, `qui` serà sempre l'aplicació. Cal que passi la persona amb `SET app.usuari`.
+
+### Disparador per fila o per sentència
+
+Un `UPDATE` de 200 000 files amb un disparador **per fila** l'executa 200 000 vegades. Per sentència, una:
+
+<!-- prova: pg -->
+```sql title="Per sentència, amb una taula de transició"
+CREATE TABLE resum_canvis (moment TIMESTAMPTZ DEFAULT now(), files INTEGER, diferencia NUMERIC);
+CREATE FUNCTION resumeix() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO resum_canvis (files, diferencia)
+    SELECT COUNT(*), SUM(n.preu - v.preu) FROM noves n JOIN velles v ON v.id = n.id;
+    RETURN NULL;
+END $$;
+CREATE TRIGGER resumeix_preus AFTER UPDATE ON llibres
+REFERENCING OLD TABLE AS velles NEW TABLE AS noves
+FOR EACH STATEMENT EXECUTE FUNCTION resumeix();
+
+UPDATE llibres SET preu = preu + 1 WHERE preu IS NOT NULL;
+SELECT files, diferencia FROM resum_canvis;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ files | diferencia
+-------+------------
+     6 |       6.00
+(1 row)
+```
+
+### Purga per lots
+
+Esborrar milions de files d'una tirada bloqueja, omple el registre i, si falla al final, s'ha de repetir tot. Per lots:
+
+<!-- prova: pg -->
+```sql title="Un procediment pot confirmar a cada volta"
+CREATE TABLE registre_acces AS SELECT g AS id, DATE '2025-01-01' + g % 700 AS dia FROM generate_series(1, 5000) g;
+
+CREATE PROCEDURE purga(p_abans DATE, p_lot INTEGER) LANGUAGE plpgsql AS $$
+DECLARE
+    v_n INTEGER; v_total INTEGER := 0; v_lots INTEGER := 0;
+BEGIN
+    IF p_abans > DATE '2026-12-24' - 365 THEN                -- en real, CURRENT_DATE
+        RAISE EXCEPTION 'No es pot purgar res de l''últim any (%)', p_abans;
+    END IF;
+    LOOP
+        DELETE FROM registre_acces WHERE id IN (SELECT id FROM registre_acces WHERE dia < p_abans LIMIT p_lot);
+        GET DIAGNOSTICS v_n = ROW_COUNT;
+        EXIT WHEN v_n = 0;
+        COMMIT;
+        v_total := v_total + v_n; v_lots := v_lots + 1;
+    END LOOP;
+    RAISE NOTICE '% files en % lots', v_total, v_lots;
+END $$;
+
+CALL purga('2025-07-01', 500);
+SELECT COUNT(*) AS queden, MIN(dia) AS primera FROM registre_acces;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ queden |  primera
+--------+------------
+   3633 | 2025-07-01
+(1 row)
+```
+
+<!-- prova: pg falla=P0001 -->
+```sql title="La barrera de seguretat: una data equivocada no esborra res"
+CALL purga('2027-01-01', 500);
+```
+
+Una purga és l'automatització més perillosa que hi ha. El límit de l'últim any és **dins** del procediment: qui la cridi no se'l pot saltar.
+
+### Esborrar, o deixar caure la partició
+
+| Manera de treure les dades antigues d'una taula d'un milió de files | Temps |
+| --- | --- |
+| `DELETE` de sis mesos, unes 248 000 files | 96 ms, i el fitxer no s'encongeix |
+| Separar i eliminar la **partició** d'un any sencer | **7 ms** |
+
+Si una taula es purga per data, es parteix per data des del principi.
+
+### El guió nocturn, amb avís d'absència
+
+```bash title="manteniment.sh"
+#!/usr/bin/env bash
+set -euo pipefail
+exec 9>/run/lock/manteniment.lock; flock -n 9 || exit 75          # n'hi ha un altre en marxa
+inici=$SECONDS
+sql() { psql -X -v ON_ERROR_STOP=1 -At -d biblioteca -c "$1"; }
+
+PGOPTIONS='-c statement_timeout=30min' sql "CALL purga(CURRENT_DATE - 730, 5000)"      # sola: fa COMMIT a cada lot
+sql "SELECT format('oberta fa %s: %s', now() - xact_start, usename) FROM pg_stat_activity WHERE xact_start < now() - interval '1 hour'"
+sql "INSERT INTO tasques (nom, durada) VALUES ('manteniment', $((SECONDS - inici)))"
+```
+
+Si `CALL` anés dins del mateix `-c` que una altra ordre, totes dues serien una sola transacció i el `COMMIT` del procediment fallaria amb *invalid transaction termination*.
+
+```sql title="A l'eina de monitoratge: han passat més de 26 hores?"
+SELECT now() - MAX(acabada) > INTERVAL '26 hours' AS alarma FROM tasques WHERE nom = 'manteniment';
+```
+
+Avisar només quan falla no n'hi ha prou: si el servidor de tasques és apagat, no falla res i **tampoc** no es fa res. L'alarma mira quan va ser l'última vegada que **va anar bé**.
+
+### Els errors que un disparador amaga
+
+| Situació | Què passa |
+| --- | --- |
+| Un `BEFORE` que torna `NULL` | L'operació es **cancel·la** sense cap error |
+| Falta `RETURN NEW` | Error: *control reached end of trigger procedure without RETURN* |
+| `AFTER` que modifica la mateixa taula | Es torna a disparar a si mateix |
+| Desactivat per a una càrrega i no reactivat | Les regles deixen de complir-se, i ningú ho nota |
+| Dos disparadors al mateix moment | A PostgreSQL, per ordre **alfabètic** del nom |
+
+## Exercicis resolts
+
+??? example "1. Quin mecanisme?"
+    a) Un correu ha de quedar sempre en minúscules. b) Cada diumenge, refrescar un resum. c) Impedir que un sou baixi. d) Que un codi postal tingui cinc xifres. e) Avisar per missatge quan un llibre torna.
+
+    a) Disparador `BEFORE`, o una columna generada. b) **Temporitzador**. c) Disparador `BEFORE UPDATE`. d) `CHECK`. e) L'aplicació, o un procés que llegeixi una cua: **mai** enviar missatges des d'un disparador, perquè si la transacció es desfà, el missatge ja ha sortit.
+
+??? example "2. Escriu el disparador"
+    Un sou no pot baixar.
+
+    <!-- prova: pg -->
+    ```sql
+    CREATE TABLE personal (id INTEGER PRIMARY KEY, sou NUMERIC(8,2) NOT NULL);
+    INSERT INTO personal VALUES (1, 1800);
+    CREATE FUNCTION sou_no_baixa() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+        RAISE EXCEPTION 'El sou de % no pot passar de % a %', OLD.id, OLD.sou, NEW.sou;
+    END $$;
+    CREATE TRIGGER sou_no_baixa BEFORE UPDATE OF sou ON personal
+    FOR EACH ROW WHEN (NEW.sou < OLD.sou) EXECUTE FUNCTION sou_no_baixa();
+    UPDATE personal SET sou = 1900 WHERE id = 1;
+    ```
+
+    <!-- prova: pg falla=P0001 -->
+    ```sql
+    UPDATE personal SET sou = 1700 WHERE id = 1;
+    ```
+
+    La condició és a la clàusula `WHEN`: la funció només s'executa quan cal. Queda un forat: eliminar la fila i tornar-la a crear.
+
+??? example "3. Troba els problemes"
+    `0 2 * * * mysqldump -u root -pSecret biblio > /tmp/copia.sql`
+
+    1. Contrasenya a la línia d'ordres, visible amb `ps`. 2. Compte `root`. 3. `/tmp` és llegible per tothom i es buida. 4. Cada nit **trepitja** l'anterior. 5. Si falla, deixa un fitxer buit i esborra el bo. 6. Ningú se n'assabenta. 7. És al mateix servidor. 8. Sense `--single-transaction`, bloqueja o és incoherent.
+
+??? example "4. S'han solapat"
+    Una tasca horària triga normalment 10 minuts. Un dia en triga 80 i tot va cada cop més lent. Explica-ho i arregla-ho.
+
+    A les 11 h comença la segona mentre la primera encara dura; competeixen pel disc i totes dues van més lentes; a les 12 h, tres. Cal un **bloqueig** (`flock`, o `pg_try_advisory_lock` dins de la base), un **temps màxim** i una alarma de durada. I després, mirar per què va trigar 80 minuts.
+
 ## Preguntes de repàs
 
 ??? question "Procediment o funció: calcular els dies que un llibre fa que és fora?"
