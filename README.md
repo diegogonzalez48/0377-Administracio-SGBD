@@ -80,3 +80,5 @@ pip install pip-tools
 pip-compile --generate-hashes --strip-extras --allow-unsafe -o requirements.txt requirements.in
 pip-compile --generate-hashes --strip-extras --allow-unsafe -o .github/audit/requirements.txt .github/audit/requirements.in
 ```
+
+Contingut: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca). Els textos oficials del currículum són de la Generalitat de Catalunya.
