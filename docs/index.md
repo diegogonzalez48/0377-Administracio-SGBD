@@ -73,3 +73,6 @@ d'avaluació. Els criteris marcats amb un asterisc (*) estan contextualitzats o 
     - Els resultats mostrats són de PostgreSQL 18, si no es diu el contrari.
     - L'ús d'IA generativa es permet per entendre ordres i errors, però s'ha de declarar a l'informe i cal provar cada ordre. No hi enganxis mai
       dades personals ni contrasenyes.
+
+!!! note "Llicència i autoria"
+    Material docent de Diego González (curs 2026-27), amb llicència [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca). Les marques són dels seus propietaris. Els textos oficials del currículum (resultats d'aprenentatge, criteris i títols dels continguts) són de la Generalitat de Catalunya.
