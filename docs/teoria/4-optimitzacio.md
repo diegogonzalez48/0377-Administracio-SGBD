@@ -62,6 +62,8 @@ Les quatre preguntes davant d'un servidor lent: **CPU, memòria, disc o espera**
 
 ### On hi ha més a guanyar
 
+[![Mesurar, trobar la consulta, mirar el pla, canviar una cosa i tornar a mesurar](../assets/images/on-guanyar.svg){ width="800" loading=lazy }](../assets/images/on-guanyar.svg)
+
 | Nivell | Guany típic | Exemple |
 | --- | --- | --- |
 | Consulta i aplicació | El més gran | 200 consultes en un bucle → una composició |

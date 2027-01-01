@@ -191,14 +191,7 @@ Una **transacció distribuïda** modifica dades de diversos nodes. Ha de continu
 
 ### Confirmació en dues fases (2PC)
 
-```text
- Coordinador                         Nodes
-     │ ── 1. PREPARA'T ────────────►  │   escriuen el canvi al disc
-     │ ◄──────────── PREPARAT / NO ── │
-     │                                │
-     │ ── 2. CONFIRMA (si tots sí) ─► │   o DESFÉS, si algú ha dit que no
-     │ ◄──────────────────── FET ──── │
-```
+[![El coordinador pregunta si tothom està preparat i, només si tots diuen que sí, ordena confirmar](../assets/images/dues-fases.svg){ width="800" loading=lazy }](../assets/images/dues-fases.svg)
 
 Un node que ha dit «preparat» **ja no es pot fer enrere**: manté els bloquejos fins que li arriba la decisió. Si el coordinador cau entre les dues fases, els nodes queden esperant. És el punt feble de 2PC.
 
@@ -300,6 +293,8 @@ A MariaDB, a més, el registre binari pot anar per **sentència**, per **fila** 
 d'escriure.
 
 ### Quan cau el primari
+
+[![Un primari que escriu i dues rèpliques que llegeixen, i els cinc passos quan el primari cau](../assets/images/replicacio.svg){ width="800" loading=lazy }](../assets/images/replicacio.svg)
 
 1. **Detectar** que ha caigut, i no que falla la xarxa.
 2. **Aïllar-lo** (*fencing*) perquè no torni a escriure.
