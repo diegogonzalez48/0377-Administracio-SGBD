@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Un escriu, els altres copien</title>
+<desc id="d">El primari rep les escriptures i envia el registre a dues rèpliques, que serveixen lectures amb un petit retard. Si el primari cau, s&#x27;aïlla, s&#x27;ascendeix una rèplica i es redirigeixen les aplicacions.</desc>
+<defs><marker id="f17313a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17313a"/></marker><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="f6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a3d9a"/></marker></defs>
+<rect x="1" y="1" width="798" height="448" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Un escriu, els altres copien</text>
+<rect x="60" y="133" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="64" y="137" width="32" height="19" fill="#fff"/><path d="M76 160h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<text x="80" y="194" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Aplicació</text>
+<rect x="308" y="128" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="344" cy="134.5" r="2.4" fill="#fff"/><rect x="314" y="133.2" width="16" height="2.6" fill="#fff"/>
+<rect x="308" y="143" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="344" cy="149.5" r="2.4" fill="#fff"/><rect x="314" y="148.2" width="16" height="2.6" fill="#fff"/>
+<rect x="308" y="158" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="344" cy="164.5" r="2.4" fill="#fff"/><rect x="314" y="163.2" width="16" height="2.6" fill="#fff"/>
+<text x="330" y="194" font-size="15" fill="#00695c" text-anchor="middle" font-weight="700">Primari</text>
+<text x="330" y="213" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">escriu i llegeix</text>
+<polyline points="114,150 296,150" fill="none" stroke="#00695c" stroke-width="3.2" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<text x="205" y="138" font-size="13" fill="#00695c" text-anchor="middle" font-weight="600">escriptures</text>
+<rect x="588" y="78" width="44" height="13" rx="2.5" fill="#6a3d9a"/><circle cx="624" cy="84.5" r="2.4" fill="#fff"/><rect x="594" y="83.2" width="16" height="2.6" fill="#fff"/>
+<rect x="588" y="93" width="44" height="13" rx="2.5" fill="#6a3d9a"/><circle cx="624" cy="99.5" r="2.4" fill="#fff"/><rect x="594" y="98.2" width="16" height="2.6" fill="#fff"/>
+<rect x="588" y="108" width="44" height="13" rx="2.5" fill="#6a3d9a"/><circle cx="624" cy="114.5" r="2.4" fill="#fff"/><rect x="594" y="113.2" width="16" height="2.6" fill="#fff"/>
+<text x="646" y="98" font-size="15" fill="#6a3d9a" text-anchor="start" font-weight="700">Rèplica 1</text>
+<text x="646" y="117" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">només lectura</text>
+<polyline points="366,137.5 576,100" fill="none" stroke="#6a3d9a" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 4" marker-end="url(#f6a3d9a)"/>
+<rect x="588" y="192" width="44" height="13" rx="2.5" fill="#6a3d9a"/><circle cx="624" cy="198.5" r="2.4" fill="#fff"/><rect x="594" y="197.2" width="16" height="2.6" fill="#fff"/>
+<rect x="588" y="207" width="44" height="13" rx="2.5" fill="#6a3d9a"/><circle cx="624" cy="213.5" r="2.4" fill="#fff"/><rect x="594" y="212.2" width="16" height="2.6" fill="#fff"/>
+<rect x="588" y="222" width="44" height="13" rx="2.5" fill="#6a3d9a"/><circle cx="624" cy="228.5" r="2.4" fill="#fff"/><rect x="594" y="227.2" width="16" height="2.6" fill="#fff"/>
+<text x="646" y="212" font-size="15" fill="#6a3d9a" text-anchor="start" font-weight="700">Rèplica 2</text>
+<text x="646" y="231" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">només lectura</text>
+<polyline points="366,166.0 576,214" fill="none" stroke="#6a3d9a" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 4" marker-end="url(#f6a3d9a)"/>
+<text x="470" y="102" font-size="13" fill="#6a3d9a" text-anchor="middle" font-weight="600">registre (WAL)</text>
+<polyline points="80,202 80,252 610,252 610,244" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<text x="344" y="244" font-size="13" fill="#0b57a4" text-anchor="middle" font-weight="600">informes i consultes pesades</text>
+<text x="28" y="286" font-size="15" fill="#b3261e" text-anchor="start" font-weight="700">Quan cau el primari</text>
+<rect x="28.0" y="297.0" width="132.8" height="54" rx="9" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.8"/>
+<text x="94.4" y="320.25" font-size="15" fill="#b3261e" text-anchor="middle" font-weight="700">1 · Detectar</text>
+<text x="94.4" y="339.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">és ell o la xarxa?</text>
+<rect x="180.8" y="297.0" width="132.8" height="54" rx="9" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.8"/>
+<text x="247.20000000000002" y="320.25" font-size="15" fill="#b3261e" text-anchor="middle" font-weight="700">2 · Aïllar</text>
+<text x="247.20000000000002" y="339.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">que no torni</text>
+<polyline points="162.8,324 178.8,324" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<rect x="333.6" y="297.0" width="132.8" height="54" rx="9" fill="#e0f2f0" stroke="#00695c" stroke-width="1.8"/>
+<text x="400.0" y="320.25" font-size="15" fill="#00695c" text-anchor="middle" font-weight="700">3 · Ascendir</text>
+<text x="400.0" y="339.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">la més avançada</text>
+<polyline points="315.6,324 331.6,324" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<rect x="486.4000000000001" y="297.0" width="132.8" height="54" rx="9" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="552.8000000000001" y="320.25" font-size="15" fill="#0b57a4" text-anchor="middle" font-weight="700">4 · Redirigir</text>
+<text x="552.8000000000001" y="339.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">aplicacions</text>
+<polyline points="468.4,324 484.4000000000001,324" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<rect x="639.2" y="297.0" width="132.8" height="54" rx="9" fill="#f1f5f6" stroke="#48606a" stroke-width="1.8"/>
+<text x="705.6" y="320.25" font-size="15" fill="#48606a" text-anchor="middle" font-weight="700">5 · Refer</text>
+<text x="705.6" y="339.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">el vell, de rèplica</text>
+<polyline points="621.2,324 637.2,324" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<rect x="28" y="364" width="744" height="62" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="388" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Sense el pas 2 hi pot haver dos primaris escrivint alhora. Una lectura feta a la rèplica pot arribar tard:</text>
+<text x="44" y="410" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">el que s&#x27;acaba de desar es llegeix del primari. I una rèplica no és una còpia: també repeteix el DELETE.</text>
+</svg>

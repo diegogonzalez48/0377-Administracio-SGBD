@@ -116,6 +116,8 @@ Compte amb el nom: a PostgreSQL, un **clúster** és un conjunt de bases gestion
 
 ### Escriure primer al registre
 
+[![Un procés per connexió, memòria compartida, i el registre que s'escriu abans que les dades](../assets/images/servidor-per-dins.svg){ width="800" loading=lazy }](../assets/images/servidor-per-dins.svg)
+
 Quan es confirma una transacció, el motor escriu **primer** el canvi al registre (*write-ahead logging*), que és seqüencial i ràpid, i més tard actualitza les pàgines. De tant en tant fa un
 **punt de control**: porta al disc tot el que era pendent. Si hi ha un tall, en arrencar refà el registre des de l'últim punt de control. D'aquí surt la **durabilitat**.
 

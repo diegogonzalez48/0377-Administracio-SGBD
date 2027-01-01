@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Per on es comença quan va lenta</title>
+<desc id="d">El mètode és mesurar, trobar la consulta que més pesa, veure&#x27;n el pla, canviar una sola cosa i tornar a mesurar. El guany més gran acostuma a ser a la consulta i als índexs, i el més petit al sistema operatiu.</desc>
+<defs><marker id="f17313a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17313a"/></marker><marker id="f48606a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#48606a"/></marker></defs>
+<rect x="1" y="1" width="798" height="438" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Per on es comença quan va lenta</text>
+<rect x="28.0" y="69.0" width="129.6" height="62" rx="9" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="92.8" y="96.25" font-size="15" fill="#0b57a4" text-anchor="middle" font-weight="700">Mesurar</text>
+<text x="92.8" y="115.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">què tarda?</text>
+<rect x="181.59999999999997" y="69.0" width="129.6" height="62" rx="9" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="246.39999999999998" y="96.25" font-size="15" fill="#0b57a4" text-anchor="middle" font-weight="700">Trobar</text>
+<text x="246.39999999999998" y="115.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">la que més pesa</text>
+<polyline points="159.6,100 179.59999999999997,100" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<rect x="335.2" y="69.0" width="129.6" height="62" rx="9" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.8"/>
+<text x="400.0" y="96.25" font-size="15" fill="#6a3d9a" text-anchor="middle" font-weight="700">Mirar el pla</text>
+<text x="400.0" y="115.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">EXPLAIN</text>
+<polyline points="313.2,100 333.2,100" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<rect x="488.7999999999999" y="69.0" width="129.6" height="62" rx="9" fill="#fdeedd" stroke="#a34700" stroke-width="1.8"/>
+<text x="553.5999999999999" y="96.25" font-size="15" fill="#a34700" text-anchor="middle" font-weight="700">Canviar</text>
+<text x="553.5999999999999" y="115.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">una sola cosa</text>
+<polyline points="466.8,100 486.7999999999999,100" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<rect x="642.4" y="69.0" width="129.6" height="62" rx="9" fill="#e0f2f0" stroke="#00695c" stroke-width="1.8"/>
+<text x="707.1999999999999" y="96.25" font-size="15" fill="#00695c" text-anchor="middle" font-weight="700">Mesurar</text>
+<text x="707.1999999999999" y="115.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">ha millorat?</text>
+<polyline points="620.3999999999999,100 640.4,100" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<polyline points="707.1999999999999,133 707.1999999999999,156 246.39999999999998,156 246.39999999999998,135" fill="none" stroke="#48606a" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#f48606a)"/>
+<text x="400" y="174" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">si no n&#x27;hi ha prou, una altra volta</text>
+<text x="28" y="206" font-size="15" fill="#00695c" text-anchor="start" font-weight="700">On hi sol haver més a guanyar</text>
+<text x="28" y="236" font-size="14" fill="#17313a" text-anchor="start" font-weight="600">Consulta i aplicació</text>
+<rect x="186" y="218" width="430" height="24" rx="4" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="198" y="235" font-size="13" fill="#17313a" text-anchor="start" font-weight="400">200 consultes en un bucle → una composició</text>
+<text x="28" y="268" font-size="14" fill="#17313a" text-anchor="start" font-weight="600">Índexs</text>
+<rect x="186" y="250" width="370" height="24" rx="4" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="198" y="267" font-size="13" fill="#17313a" text-anchor="start" font-weight="400">de llegir-ho tot a llegir unes pàgines</text>
+<text x="28" y="300" font-size="14" fill="#17313a" text-anchor="start" font-weight="600">Esquema</text>
+<rect x="186" y="282" width="270" height="24" rx="4" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.6"/>
+<text x="466" y="299" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">tipus, particions</text>
+<text x="28" y="332" font-size="14" fill="#17313a" text-anchor="start" font-weight="600">Paràmetres</text>
+<rect x="186" y="314" width="170" height="24" rx="4" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.6"/>
+<text x="366" y="331" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">memòria cau</text>
+<text x="28" y="364" font-size="14" fill="#17313a" text-anchor="start" font-weight="600">Sistema operatiu</text>
+<rect x="186" y="346" width="80" height="24" rx="4" fill="#f1f5f6" stroke="#48606a" stroke-width="1.6"/>
+<text x="276" y="363" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">intercanvi, muntatge</text>
+<rect x="28" y="386" width="744" height="40" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="410" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Les barres són una orientació, no una mesura. Comprar maquinari sovint només amaga el problema.</text>
+</svg>

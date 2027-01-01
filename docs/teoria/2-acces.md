@@ -198,12 +198,7 @@ L'estàndard no té un «denegar»: el que no s'ha concedit és prohibit. SQL Se
 
 Un **rol** és un conjunt de privilegis amb nom. És el **control d'accés basat en rols** (RBAC): els permisos s'assignen a funcions de la feina, i les persones reben funcions.
 
-```text
- persones            rols               privilegis
- berta  ─────────►  taulell  ─────────► llegir socis, crear préstecs
- hugo   ─────────►  taulell
- ivet   ─────────►  gestio   ─────────► taulell + modificar llibres
-```
+[![berta i hugo tenen el rol taulell; ivet té gestio, que inclou taulell i modifica llibres](../assets/images/rols.svg){ width="800" loading=lazy }](../assets/images/rols.svg)
 
 <!-- prova: pg ma -->
 ```sql

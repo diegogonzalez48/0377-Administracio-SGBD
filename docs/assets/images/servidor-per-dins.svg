@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Un servidor de bases de dades per dins</title>
+<desc id="d">Cada connexió té un procés. Tots comparteixen la memòria. En confirmar, el canvi s&#x27;escriu primer al registre i respon; més tard, el punt de control porta les pàgines als fitxers de dades.</desc>
+<defs><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker><marker id="fb3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect x="1" y="1" width="798" height="468" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Un servidor de bases de dades per dins</text>
+<rect x="54" y="95" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="58" y="99" width="32" height="19" fill="#fff"/><path d="M70 122h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<polyline points="104,112 176,112" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)" marker-start="url(#f0b57a4)"/>
+<rect x="180" y="92" width="122" height="40" rx="7" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.6"/>
+<text x="241" y="117" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="700">procés 1</text>
+<polyline points="304,112 348,112" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)" marker-start="url(#f0b57a4)"/>
+<rect x="54" y="157" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="58" y="161" width="32" height="19" fill="#fff"/><path d="M70 184h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<polyline points="104,174 176,174" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)" marker-start="url(#f0b57a4)"/>
+<rect x="180" y="154" width="122" height="40" rx="7" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.6"/>
+<text x="241" y="179" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="700">procés 2</text>
+<polyline points="304,174 348,174" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)" marker-start="url(#f0b57a4)"/>
+<rect x="54" y="219" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="58" y="223" width="32" height="19" fill="#fff"/><path d="M70 246h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<polyline points="104,236 176,236" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)" marker-start="url(#f0b57a4)"/>
+<rect x="180" y="216" width="122" height="40" rx="7" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.6"/>
+<text x="241" y="241" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="700">procés 3</text>
+<polyline points="304,236 348,236" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)" marker-start="url(#f0b57a4)"/>
+<rect x="352" y="76" width="420" height="180" rx="12" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="366" y="99" font-size="15" fill="#00695c" text-anchor="start" font-weight="700">Memòria compartida</text>
+<rect x="368.0" y="121.0" width="180" height="110" rx="9" fill="#00695c" stroke="#00695c" stroke-width="1.8"/>
+<text x="458" y="163.25" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">Pàgines</text>
+<text x="458" y="182.25" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="400">files que es</text>
+<text x="458" y="200.25" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="400">fan servir ara</text>
+<rect x="587.0" y="121.0" width="170" height="110" rx="9" fill="#b3261e" stroke="#b3261e" stroke-width="1.8"/>
+<text x="672" y="163.25" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">Registre</text>
+<text x="672" y="182.25" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="400">canvis pendents</text>
+<text x="672" y="200.25" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="400">d&#x27;escriure</text>
+<path d="M398.0 322.0v48.0a60.0 8 0 0 0 120 0v-48.0" fill="#fdeedd" stroke="#a34700" stroke-width="2"/><ellipse cx="458" cy="322.0" rx="60.0" ry="8" fill="#ffffff" stroke="#a34700" stroke-width="2"/>
+<text x="458" y="394" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Dades i índexs</text>
+<path d="M612.0 322.0v48.0a60.0 8 0 0 0 120 0v-48.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="2"/><ellipse cx="672" cy="322.0" rx="60.0" ry="8" fill="#ffffff" stroke="#b3261e" stroke-width="2"/>
+<text x="672" y="394" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Registre (WAL)</text>
+<polyline points="672,234 672,308" fill="none" stroke="#b3261e" stroke-width="3.4" stroke-linejoin="round" marker-end="url(#fb3261e)"/>
+<circle cx="652" cy="284" r="13" fill="#b3261e"/>
+<text x="652" y="289" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<text x="690" y="280" font-size="13" fill="#b3261e" text-anchor="start" font-weight="600">en confirmar</text>
+<polyline points="458,234 458,308" fill="none" stroke="#a34700" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#fa34700)"/>
+<circle cx="438" cy="284" r="13" fill="#a34700"/>
+<text x="438" y="289" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<text x="476" y="280" font-size="13" fill="#a34700" text-anchor="start" font-weight="600">més tard</text>
+<rect x="28" y="300" width="300" height="96" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="326" font-size="14" fill="#17313a" text-anchor="start" font-weight="700">Si se&#x27;n va el corrent després de l&#x27;1</text>
+<text x="44" y="348" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">i abans del 2, en arrencar es refà</text>
+<text x="44" y="370" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">el canvi des del registre.</text>
+<rect x="28" y="412" width="744" height="40" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="436" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Cada connexió costa memòria encara que no faci res: amb moltes, es posa un agrupador al davant.</text>
+</svg>

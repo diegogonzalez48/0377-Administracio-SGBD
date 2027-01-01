@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Confirmar a dos llocs alhora</title>
+<desc id="d">El coordinador demana als nodes que es preparin. Quan tots dos responen que sí, els ordena confirmar. Si el coordinador cau entre les dues fases, els nodes queden esperant amb els bloquejos posats.</desc>
+<defs><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker></defs>
+<rect x="1" y="1" width="798" height="438" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Confirmar a dos llocs alhora</text>
+<rect x="108" y="70" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="144" cy="76.5" r="2.4" fill="#fff"/><rect x="114" y="75.2" width="16" height="2.6" fill="#fff"/>
+<rect x="108" y="85" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="144" cy="91.5" r="2.4" fill="#fff"/><rect x="114" y="90.2" width="16" height="2.6" fill="#fff"/>
+<rect x="108" y="100" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="144" cy="106.5" r="2.4" fill="#fff"/><rect x="114" y="105.2" width="16" height="2.6" fill="#fff"/>
+<text x="130" y="136" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Node Girona</text>
+<polyline points="130,146 130,352" fill="none" stroke="#c3d0d4" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="378" y="70" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="414" cy="76.5" r="2.4" fill="#fff"/><rect x="384" y="75.2" width="16" height="2.6" fill="#fff"/>
+<rect x="378" y="85" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="414" cy="91.5" r="2.4" fill="#fff"/><rect x="384" y="90.2" width="16" height="2.6" fill="#fff"/>
+<rect x="378" y="100" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="414" cy="106.5" r="2.4" fill="#fff"/><rect x="384" y="105.2" width="16" height="2.6" fill="#fff"/>
+<text x="400" y="136" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Coordinador</text>
+<polyline points="400,146 400,352" fill="none" stroke="#c3d0d4" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="648" y="70" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="684" cy="76.5" r="2.4" fill="#fff"/><rect x="654" y="75.2" width="16" height="2.6" fill="#fff"/>
+<rect x="648" y="85" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="684" cy="91.5" r="2.4" fill="#fff"/><rect x="654" y="90.2" width="16" height="2.6" fill="#fff"/>
+<rect x="648" y="100" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="684" cy="106.5" r="2.4" fill="#fff"/><rect x="654" y="105.2" width="16" height="2.6" fill="#fff"/>
+<text x="670" y="136" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Node Lleida</text>
+<polyline points="670,146 670,352" fill="none" stroke="#c3d0d4" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="28" y="156" width="744" height="84" rx="8" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.4"/>
+<rect x="28" y="262" width="744" height="84" rx="8" fill="#e0f2f0" stroke="#00695c" stroke-width="1.4"/>
+<text x="42" y="176" font-size="14" fill="#0b57a4" text-anchor="start" font-weight="700">Fase 1</text>
+<polyline points="398,180 134,180" fill="none" stroke="#0b57a4" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<rect x="221.0" y="167.1" width="88" height="23.8" rx="6" fill="#ffffff" stroke="#0b57a4" stroke-width="1.2"/>
+<text x="265.0" y="183.9" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="600">prepara&#x27;t</text>
+<polyline points="134,218 396,218" fill="none" stroke="#a34700" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="225.0" y="205.1" width="80" height="23.8" rx="6" fill="#ffffff" stroke="#a34700" stroke-width="1.2"/>
+<text x="265.0" y="221.9" font-size="14" fill="#a34700" text-anchor="middle" font-weight="600">preparat</text>
+<polyline points="402,180 666,180" fill="none" stroke="#0b57a4" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<rect x="491.0" y="167.1" width="88" height="23.8" rx="6" fill="#ffffff" stroke="#0b57a4" stroke-width="1.2"/>
+<text x="535.0" y="183.9" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="600">prepara&#x27;t</text>
+<polyline points="666,218 404,218" fill="none" stroke="#a34700" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="495.0" y="205.1" width="80" height="23.8" rx="6" fill="#ffffff" stroke="#a34700" stroke-width="1.2"/>
+<text x="535.0" y="221.9" font-size="14" fill="#a34700" text-anchor="middle" font-weight="600">preparat</text>
+<text x="42" y="282" font-size="14" fill="#00695c" text-anchor="start" font-weight="700">Fase 2</text>
+<polyline points="398,286 134,286" fill="none" stroke="#00695c" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<rect x="225.0" y="273.1" width="80" height="23.8" rx="6" fill="#ffffff" stroke="#00695c" stroke-width="1.2"/>
+<text x="265.0" y="289.9" font-size="14" fill="#00695c" text-anchor="middle" font-weight="600">confirma</text>
+<polyline points="134,324 396,324" fill="none" stroke="#a34700" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="245.0" y="311.1" width="40" height="23.8" rx="6" fill="#ffffff" stroke="#a34700" stroke-width="1.2"/>
+<text x="265.0" y="327.9" font-size="14" fill="#a34700" text-anchor="middle" font-weight="600">fet</text>
+<polyline points="402,286 666,286" fill="none" stroke="#00695c" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<rect x="495.0" y="273.1" width="80" height="23.8" rx="6" fill="#ffffff" stroke="#00695c" stroke-width="1.2"/>
+<text x="535.0" y="289.9" font-size="14" fill="#00695c" text-anchor="middle" font-weight="600">confirma</text>
+<polyline points="666,324 404,324" fill="none" stroke="#a34700" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="515.0" y="311.1" width="40" height="23.8" rx="6" fill="#ffffff" stroke="#a34700" stroke-width="1.2"/>
+<text x="535.0" y="327.9" font-size="14" fill="#a34700" text-anchor="middle" font-weight="600">fet</text>
+<text x="400" y="256" font-size="13" fill="#b3261e" text-anchor="middle" font-weight="700">Si el coordinador cau aquí, els nodes esperen amb els bloquejos posats</text>
+<rect x="28" y="362" width="744" height="62" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="386" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Un sol «no» a la fase 1 i tothom desfà. Després de dir «preparat», un node ja no pot canviar d&#x27;opinió.</text>
+<text x="44" y="408" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Una transacció preparada que ningú no tanca s&#x27;ha de buscar i resoldre a mà.</text>
+</svg>
